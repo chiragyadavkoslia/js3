@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive SVG Drawing Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 20px;
+    }
+
+    svg {
+      border: 2px solid #333;
+      margin-top: 20px;
+      cursor: crosshair;
+      background-color: #f9f9f9;
+    }
+
+    .instructions {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Interactive SVG Drawing Tool</h2>
+  <p class="instructions">Click and drag inside the canvas to draw rectangles.</p>
+
+  <!-- SVG Canvas -->
+  <svg id="drawingCanvas" width="800" height="500"></svg>
+
+  <script>
+    const svg = document.getElementById('drawingCanvas');
+    let isDrawing = false;
+    let startX = 0;
+    let startY = 0;
+    let rect = null;
+
+    // Helper function to get mouse position relative to SVG
+    function getMousePosition(evt) {
+      const CTM = svg.getScreenCTM();
+      return {
+        x: (evt.clientX - CTM.e) / CTM.a,
+        y: (evt.clientY - CTM.f) / CTM.d
+      };
+    }
+
+    // Start drawing
+    svg.addEventListener('mousedown', (evt) => {
+      isDrawing = true;
+      const pos = getMousePosition(evt);
+      startX = pos.x;
+      startY = pos.y;
+
+      // Create a new rectangle
+      rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute('x', startX);
+      rect.setAttribute('y', startY);
+      rect.setAttribute('width', 0);
+      rect.setAttribute('height', 0);
+      rect.setAttribute('fill', 'rgba(0, 150, 255, 0.5)');
+      rect.setAttribute('stroke', '#0066cc');
+      rect.setAttribute('stroke-width', 2);
+
+      svg.appendChild(rect);
+    });
+
+    // Update rectangle while moving the mouse
+    svg.addEventListener('mousemove', (evt) => {
+      if (!isDrawing) return;
+
+      const pos = getMousePosition(evt);
+      const width = pos.x - startX;
+      const height = pos.y - startY;
+
+      // Handle negative width/height when drawing in opposite directions
+      rect.setAttribute('x', width < 0 ? pos.x : startX);
+      rect.setAttribute('y', height < 0 ? pos.y : startY);
+      rect.setAttribute('width', Math.abs(width));
+      rect.setAttribute('height', Math.abs(height));
+    });
+
+    // Finish drawing
+    svg.addEventListener('mouseup', () => {
+      isDrawing = false;
+      rect = null; // Reset current rectangle
+    });
+
+    // Optional: Cancel drawing if mouse leaves the SVG
+    svg.addEventListener('mouseleave', () => {
+      if (isDrawing) {
+        isDrawing = false;
+        rect = null;
+      }
+    });
+  </script>
+
+</body>
+</html>
